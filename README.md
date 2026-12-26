@@ -1,24 +1,17 @@
-# RoktoSheba (রক্তসেবা)
+# RoktoSheba ওয়েবসাইট ব্যাকআপ
 
-Bengali-first, mobile-first website for RoktoSheba home blood sample collection enquiries in Gazipur, Bangladesh.
+লাইভ সাইট: https://roktosheba.pages.dev/ (Cloudflare Pages)
+ব্যাকআপ রিপো: github.com/drkahridoy/Roktosheba, `backup/` ফোল্ডার
 
-## Live site
+## সংস্করণ ইতিহাস
+- ২০২৬-১২-২২: এক পেজের সাইট (GitHub Pages, রিপোর মূল ফোল্ডারে)
+- ২০২৬-১২-২৬: Cloudflare Pages-এ স্থানান্তর (roktosheba.pages.dev)
+- ২০২৬-১২-২৬: v2 — ১৫ পেজ, অনলাইন বুকিং ফর্ম (Booking ID + WhatsApp সারাংশ), টেস্ট ডিরেক্টরি, ট্র্যাকিং পেজ
 
-After the GitHub Pages workflow completes:
+## ফিরিয়ে যাওয়া
+আগের সংস্করণে ফিরতে চাইলে এই রিপোর আগের commit থেকে ফাইল নিয়ে Cloudflare Pages-এ আবার আপলোড করলেই হবে। ছবি (WebP) বাইনারি বলে এই ব্যাকআপে নেই — ছবি Cloudflare ডিপ্লয়মেন্ট ও লোকাল কপিতে আছে।
 
-- https://drkahridoy.github.io/Roktosheba/
-
-## Local development
-
-```bash
-npm ci
-npm run dev
-```
-
-## Production build
-
-```bash
-npm run build
-```
-
-The site is deployed through `.github/workflows/deploy-pages.yml` using GitHub Pages. The booking form is an enquiry fallback that opens a prefilled WhatsApp message; it does not create a persistent appointment record.
+## নিয়ম
+- সাইটে কোনো মূল্য/ফি প্রকাশ করা হয় না।
+- ভুয়া রিভিউ নয়।
+- সেবা এলাকা: গাজীপুর সদর ও আশেপাশে।

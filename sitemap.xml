@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://roktosheba.me/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://roktosheba.pages.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://roktosheba.pages.dev/about.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/services.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/tests.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/preparation.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/charges.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/booking.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/tracking.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/gallery.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/reviews.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/faq.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/areas.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/contact.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/privacy.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://roktosheba.pages.dev/terms.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
