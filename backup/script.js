@@ -55,6 +55,78 @@ if(form){
       fileName.textContent=fileInput.files.length?("নির্বাচিত ফাইল: "+fileInput.files[0].name+" — ছবিটি WhatsApp-এ পাঠিয়ে দেবেন।"):"";
     });
   }
+
+  /* Patient Choice Hospital — তালিকা ডাটাবেজ থেকে; না এলে HTML-এর fallback কার্ডই থাকবে */
+  var hospitalList=document.getElementById("hospital-list");
+  var customWrap=document.getElementById("custom-hospital-wrap");
+  var VERIFY_LABEL={verified:"✅ Verified",pending:"⏳ Pending Verification",not_available:"⛔ Not Available"};
+  function hospitalCardHtml(h){
+    var ver=VERIFY_LABEL[h.verification_status]?h.verification_status:"pending";
+    return "<label class=\"hospital-card\"><input type=\"radio\" name=\"hospital-choice\" value=\"listed\""
+      +" data-hospital-id=\""+escapeHtml(h.id||"")+"\""
+      +" data-hospital-name=\""+escapeHtml(h.name||"")+"\""
+      +" data-verification=\""+ver+"\">"
+      +"<span class=\"h-icon\">🏥</span><span class=\"h-body\">"
+      +"<span class=\"h-name\">"+escapeHtml(h.name||"")+"</span>"
+      +"<span class=\"badge badge-"+ver+"\">"+VERIFY_LABEL[ver]+"</span></span>"
+      +"<span class=\"h-check\">✓</span></label>";
+  }
+  function extraCardsHtml(){
+    return "<label class=\"hospital-card\"><input type=\"radio\" name=\"hospital-choice\" value=\"other\">"
+      +"<span class=\"h-icon\">✏️</span><span class=\"h-body\">"
+      +"<span class=\"h-name\">Other Hospital / Diagnostic Center</span>"
+      +"<span class=\"h-sub\">অন্য প্রতিষ্ঠানের নাম নিজে লিখুন</span></span>"
+      +"<span class=\"h-check\">✓</span></label>"
+      +"<label class=\"hospital-card\"><input type=\"radio\" name=\"hospital-choice\" value=\"need_help\">"
+      +"<span class=\"h-icon\">🤝</span><span class=\"h-body\">"
+      +"<span class=\"h-name\">Need Help Choosing</span>"
+      +"<span class=\"h-sub\">কোনটি ভালো হবে বুঝতে পারছেন না? RoktoSheba Team সহায়তা করবে</span></span>"
+      +"<span class=\"h-check\">✓</span></label>";
+  }
+  function syncHospitalUi(){
+    if(!hospitalList)return;
+    var checked=hospitalList.querySelector("input[name=\"hospital-choice\"]:checked");
+    hospitalList.querySelectorAll(".hospital-card").forEach(function(card){
+      var input=card.querySelector("input");
+      card.classList.toggle("selected",!!(input&&input.checked));
+    });
+    if(customWrap)customWrap.style.display=(checked&&checked.value==="other")?"block":"none";
+  }
+  if(hospitalList){
+    hospitalList.addEventListener("change",syncHospitalUi);
+    if(window.RoktoSupabase&&window.RoktoSupabase.fetchHospitals){
+      window.RoktoSupabase.fetchHospitals().then(function(rows){
+        var prev=hospitalList.querySelector("input[name=\"hospital-choice\"]:checked");
+        var prevVal=prev?prev.value:null;
+        var prevName=prev?prev.getAttribute("data-hospital-name"):null;
+        hospitalList.innerHTML=rows.map(hospitalCardHtml).join("")+extraCardsHtml();
+        if(prevVal){
+          hospitalList.querySelectorAll("input[name=\"hospital-choice\"]").forEach(function(r){
+            if(r.value===prevVal&&(prevVal!=="listed"||r.getAttribute("data-hospital-name")===prevName))r.checked=true;
+          });
+        }
+        syncHospitalUi();
+      }).catch(function(){/* fallback কার্ড দেখানোই আছে */});
+    }
+  }
+  function getHospitalSelection(){
+    var checked=document.querySelector("input[name=\"hospital-choice\"]:checked");
+    if(!checked)return null;
+    if(checked.value==="other"){
+      var customEl=document.getElementById("b-custom-hospital");
+      var custom=customEl?customEl.value.trim():"";
+      return {type:"other",id:null,name:custom||null,custom:custom||null,verification:null,
+        display:custom?("Other: "+custom):"Other Hospital / Diagnostic Center"};
+    }
+    if(checked.value==="need_help"){
+      return {type:"need_help",id:null,name:null,custom:null,verification:null,
+        display:"Need Help Choosing (নির্বাচনে সহায়তা চাই)"};
+    }
+    var nm=checked.getAttribute("data-hospital-name")||"";
+    var ver=checked.getAttribute("data-verification")||"pending";
+    return {type:"listed",id:checked.getAttribute("data-hospital-id")||null,name:nm,custom:null,
+      verification:ver,display:nm+" ("+(VERIFY_LABEL[ver]||ver)+")"};
+  }
   form.addEventListener("submit",function(e){
     e.preventDefault();
     var get=function(id){return document.getElementById(id).value.trim();};
@@ -75,6 +147,20 @@ if(form){
     if(!data.tests)return fail("টেস্টের নাম লিখুন।");
     if(!data.date)return fail("পছন্দের তারিখ বেছে নিন।");
     if(!data.time)return fail("পছন্দের সময় বেছে নিন।");
+    var hospital=getHospitalSelection();
+    if(!hospital){
+      fail("আপনার পছন্দের হাসপাতাল বা ডায়াগনস্টিক সেন্টার নির্বাচন করুন — অথবা Need Help Choosing বেছে নিন।");
+      var hSec=document.getElementById("hospital-section");
+      if(hSec)hSec.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    if(hospital.type==="other"&&!hospital.custom)return fail("আপনার পছন্দের হাসপাতাল / ডায়াগনস্টিক সেন্টারের নাম লিখুন।");
+    data.hospitalSelectionType=hospital.type;
+    data.selectedHospitalId=hospital.id;
+    data.selectedHospitalName=hospital.name;
+    data.customHospitalName=hospital.custom;
+    data.hospitalVerificationStatus=hospital.verification;
+    data.hospitalDisplay=hospital.display;
     if(!document.getElementById("b-consent").checked)return fail("সম্মতির ঘরে টিক দিন।");
     data.id=makeBookingId(new Date());
     var submitBtn=form.querySelector("button[type=submit]");
@@ -95,6 +181,7 @@ if(form){
         +"মোবাইল: "+data.mobile+"\n"
         +(data.age?"বয়স: "+data.age+"\n":"")
         +"টেস্ট: "+data.tests+"\n"
+        +"পছন্দের হাসপাতাল/ডায়াগনস্টিক সেন্টার: "+data.hospitalDisplay+"\n"
         +"ঠিকানা: "+data.address+(data.area?", "+data.area:"")+"\n"
         +"তারিখ ও সময়: "+data.date+", "+data.time+"\n"
         +(data.instructions?"বিশেষ নির্দেশনা: "+data.instructions+"\n":"")
@@ -105,6 +192,7 @@ if(form){
         "<li><b>নাম:</b> "+escapeHtml(data.name)+"</li>"
         +"<li><b>মোবাইল:</b> "+escapeHtml(data.mobile)+"</li>"
         +"<li><b>টেস্ট:</b> "+escapeHtml(data.tests)+"</li>"
+        +"<li><b>পছন্দের হাসপাতাল/ডায়াগনস্টিক সেন্টার:</b> "+escapeHtml(data.hospitalDisplay)+"</li>"
         +"<li><b>ঠিকানা:</b> "+escapeHtml(data.address)+(data.area?", "+escapeHtml(data.area):"")+"</li>"
         +"<li><b>তারিখ ও সময়:</b> "+escapeHtml(data.date)+", "+escapeHtml(data.time)+"</li>"
         +"<li><b>অবস্থা:</b> Pending (অপেক্ষমাণ)</li>";

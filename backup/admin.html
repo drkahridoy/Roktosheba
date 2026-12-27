@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:22px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 10px;text-align:center}
 .stat b{display:block;font-size:30px;color:var(--blue-deep);line-height:1.2}
 .stat span{font-size:14px;color:var(--muted);font-weight:600}
@@ -31,7 +31,21 @@
 .booking-card .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .booking-card .msg{font-size:14px;font-weight:600;display:none;margin-top:10px}
 .badge-status{display:inline-block;border-radius:999px;padding:2px 14px;font-size:13px;font-weight:700;background:var(--sky);color:var(--blue-deep)}
+.stat.confirm b{color:#b26a00}
+.admin-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.confirm-warning{background:#fff6db;border:1.5px solid #f0d48a;border-radius:12px;padding:14px 16px;color:#6b5510;font-weight:600;margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.hospital-admin-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(23,105,170,.05)}
+.hospital-admin-card.inactive{opacity:.65}
+.hospital-admin-card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.hospital-admin-card .hname{font-weight:700;color:var(--blue-deep);font-size:18px}
+.hospital-admin-card .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hospital-admin-card .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.hospital-admin-card .msg{font-size:14px;font-weight:600;display:none;margin-top:10px}
+.active-check{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--blue-deep)}
+.active-check input{width:auto;transform:scale(1.25)}
 @media(max-width:760px){
+ .hospital-admin-card .grid{grid-template-columns:1fr}
+}
  .stats{grid-template-columns:repeat(3,1fr)}
  .booking-card .grid{grid-template-columns:1fr}
  .toolbar select{flex:1 1 100%}
@@ -66,7 +80,13 @@
 <div class="stat pending"><b id="st-pending">–</b><span>Pending</span></div>
 <div class="stat"><b id="st-confirmed">–</b><span>Confirmed</span></div>
 <div class="stat done"><b id="st-completed">–</b><span>Completed</span></div>
+<div class="stat confirm"><b id="st-confirm">–</b><span>Confirmation বাকি</span></div>
 </div>
+<div class="admin-tabs">
+<button class="btn btn-call btn-small" id="tab-bookings" type="button">📋 বুকিং</button>
+<button class="btn btn-outline btn-small" id="tab-hospitals" type="button">🏥 Hospital Management</button>
+</div>
+<div id="bookings-section">
 <div class="toolbar">
 <select id="filter-status" aria-label="অবস্থা অনুযায়ী দেখুন">
 <option value="all">সব অবস্থা</option>
@@ -79,6 +99,37 @@
 </div>
 <p class="hint" id="list-info"></p>
 <div id="booking-list"></div>
+</div>
+
+<div id="hospitals-section" style="display:none">
+<div class="panel" style="margin-bottom:20px">
+<h2 style="font-size:24px;margin-bottom:6px">🏥 নতুন হাসপাতাল / ডায়াগনস্টিক সেন্টার যোগ করুন</h2>
+<p class="hint" style="margin:0 0 16px">তালিকায় থাকা মানেই অফিসিয়াল পার্টনার নয় — এটি রোগীর পছন্দের তালিকা। নমুনা গ্রহণের ব্যবস্থা নিশ্চিত হলেই Verification Status “Verified” করুন। ফোন/ঠিকানা/Maps লিংক জানা থাকলে বসান, না জানলে ফাঁকা রাখুন।</p>
+<div class="form-grid">
+<div class="field"><label for="h-new-name">নাম <span class="req">*</span></label>
+<input id="h-new-name" type="text" placeholder="প্রতিষ্ঠানের নাম"></div>
+<div class="field"><label for="h-new-phone">ফোন</label>
+<input id="h-new-phone" type="tel" placeholder="ফোন নম্বর"></div>
+<div class="field full"><label for="h-new-address">ঠিকানা</label>
+<input id="h-new-address" type="text" placeholder="ঠিকানা"></div>
+<div class="field full"><label for="h-new-maps">Google Maps লিংক</label>
+<input id="h-new-maps" type="url" placeholder="https://maps.google.com/..."></div>
+<div class="field"><label for="h-new-status">Verification Status</label>
+<select id="h-new-status">
+<option value="pending">⏳ Pending Verification</option>
+<option value="verified">✅ Verified</option>
+<option value="not_available">⛔ Not Available</option>
+</select></div>
+<div class="field"><label for="h-new-order">Display Order</label>
+<input id="h-new-order" type="number" min="0" step="1" placeholder="যেমন: 11"></div>
+<div class="field"><label class="active-check"><input id="h-new-active" type="checkbox" checked> Active (রোগীরা দেখতে পাবেন)</label></div>
+</div>
+<p class="error" id="h-add-error"></p>
+<button class="btn btn-call" id="h-add-btn" type="button" style="margin-top:16px">➕ হাসপাতাল যোগ করুন</button>
+</div>
+<p class="hint" id="hospitals-info"></p>
+<div id="hospital-admin-list"></div>
+</div>
 </div>
 
 </div></section>
@@ -94,6 +145,7 @@
 "use strict";
 var STATUSES=["Pending","Confirmed","Assigned","Collected","Completed","Cancelled"];
 var bookings=[];
+var hospitals=[];
 var loginWrap=document.getElementById("login-wrap");
 var dashboard=document.getElementById("dashboard");
 var logoutBtn=document.getElementById("logout-btn");
@@ -127,6 +179,29 @@ function showDashboard(){
   loginWrap.style.display="none";
   dashboard.style.display="block";
   logoutBtn.style.display="";
+  loadHospitals();
+}
+var VERIFY_BADGE={
+  verified:"<span class=\"badge badge-verified\">✅ Verified</span>",
+  pending:"<span class=\"badge badge-pending\">⏳ Pending Verification</span>",
+  not_available:"<span class=\"badge badge-not_available\">⛔ Not Available</span>"
+};
+function verifyBadge(status){return VERIFY_BADGE[status]||"";}
+function bookingHospitalName(b){
+  if(b.hospital_selection_type==="need_help")return "🤝 Need Help Choosing (নির্বাচনে সহায়তা চেয়েছেন)";
+  if(b.hospital_selection_type==="other")return "✏️ Other: "+(b.custom_hospital_name||b.selected_hospital_name||"");
+  if(b.selected_hospital_name)return "🏥 "+b.selected_hospital_name;
+  return "";
+}
+function needsConfirmation(b){
+  if(!b.hospital_selection_type||b.admin_confirmation)return false;
+  return b.hospital_selection_type!=="listed"
+    ||b.hospital_verification_status==="pending"
+    ||b.hospital_verification_status==="not_available";
+}
+function finalizeBlocked(b,next){
+  return needsConfirmation(b)
+    &&["Confirmed","Assigned","Collected","Completed"].indexOf(next)>-1;
 }
 function renderStats(){
   var today=dhakaDate(new Date().toISOString());
@@ -136,6 +211,7 @@ function renderStats(){
   document.getElementById("st-pending").textContent=count(function(b){return b.status==="Pending";});
   document.getElementById("st-confirmed").textContent=count(function(b){return b.status==="Confirmed";});
   document.getElementById("st-completed").textContent=count(function(b){return b.status==="Completed";});
+  document.getElementById("st-confirm").textContent=count(needsConfirmation);
 }
 function filtered(){
   var st=document.getElementById("filter-status").value;
@@ -143,7 +219,7 @@ function filtered(){
   return bookings.filter(function(b){
     if(st!=="all"&&b.status!==st)return false;
     if(!q)return true;
-    var hay=[b.booking_code,b.patient_name,b.mobile,b.test_names].join(" ").toLowerCase();
+    var hay=[b.booking_code,b.patient_name,b.mobile,b.test_names,b.selected_hospital_name,b.custom_hospital_name].join(" ").toLowerCase();
     return hay.indexOf(q)>-1;
   });
 }
@@ -162,6 +238,15 @@ function cardHtml(b){
     +"<p><b>ঠিকানা:</b> "+esc(b.address)+(b.area?", "+esc(b.area):"")+"</p>"
     +"<p><b>পছন্দের সময়:</b> "+esc(b.preferred_date||"")+(b.preferred_time?", "+esc(b.preferred_time):"")+"</p>"
     +(b.special_instructions?"<p><b>বিশেষ নির্দেশনা:</b> "+esc(b.special_instructions)+"</p>":"")
+    +(bookingHospitalName(b)
+      ?"<p><b>পছন্দের হাসপাতাল:</b> "+esc(bookingHospitalName(b))+" "+verifyBadge(b.hospital_verification_status)
+        +(b.admin_confirmation?" <span class=\"badge badge-verified\">✅ Admin Confirmed</span>":"")+"</p>"
+      :"<p><b>পছন্দের হাসপাতাল:</b> নির্বাচন করা হয়নি (পুরোনো বুকিং)</p>")
+    +(needsConfirmation(b)
+      ?"<div class=\"confirm-warning\"><span>⚠️ এই প্রতিষ্ঠানে নমুনা গ্রহণের ব্যবস্থা এখনো নিশ্চিত হয়নি। "
+        +"Admin Confirmation ছাড়া বুকিং চূড়ান্ত (Confirmed) করা যাবে না।</span>"
+        +"<button class=\"btn btn-call btn-small f-confirm\" type=\"button\">✅ Admin Confirmation দিন</button></div>"
+      :"")
     +"<div class=\"grid\">"
     +"<div class=\"field\"><label>অবস্থা (Status)</label><select class=\"f-status\">"+opts+"</select></div>"
     +"<div class=\"field\"><label>টেকনোলজিস্ট</label><input class=\"f-assigned\" type=\"text\" placeholder=\"কার দায়িত্বে\" value=\""+esc(b.assigned_technologist||"")+"\"></div>"
@@ -191,9 +276,28 @@ function renderList(){
       msg.style.color=ok?"var(--green-deep)":"var(--red)";
       msg.style.display="block";
     }
+    var confirmBtn=card.querySelector(".f-confirm");
+    if(confirmBtn){
+      confirmBtn.addEventListener("click",function(){
+        confirmBtn.disabled=true;
+        window.RoktoSupabase.adminUpdateBooking(b.id,{admin_confirmation:true}).then(function(){
+          b.admin_confirmation=true;
+          renderStats();
+          renderList();
+        }).catch(function(){
+          confirmBtn.disabled=false;
+          say("❌ Confirmation সেভ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",false);
+        });
+      });
+    }
     var statusSel=card.querySelector(".f-status");
     statusSel.addEventListener("change",function(){
       var prev=b.status,next=statusSel.value;
+      if(finalizeBlocked(b,next)){
+        statusSel.value=prev;
+        say("⚠️ আগে Admin Confirmation দিন — তারপর বুকিং Confirmed করা যাবে।",false);
+        return;
+      }
       statusSel.disabled=true;
       window.RoktoSupabase.adminUpdateBooking(b.id,{status:next}).then(function(){
         b.status=next;
@@ -207,6 +311,10 @@ function renderList(){
     });
     card.querySelector(".f-save").addEventListener("click",function(){
       var btn=this;
+      if(finalizeBlocked(b,statusSel.value)){
+        say("⚠️ আগে Admin Confirmation দিন — তারপর বুকিং Confirmed করা যাবে।",false);
+        return;
+      }
       var patch={
         status:statusSel.value,
         assigned_technologist:card.querySelector(".f-assigned").value.trim()||null,
@@ -244,6 +352,152 @@ function loadBookings(){
     }
   });
 }
+
+/* ---- Hospital Management ---- */
+var hospitalsInfo=document.getElementById("hospitals-info");
+var hospitalListEl=document.getElementById("hospital-admin-list");
+function sortHospitals(){
+  hospitals.sort(function(a,b){
+    return (a.display_order-b.display_order)||String(a.name).localeCompare(String(b.name));
+  });
+}
+function statusOptions(current){
+  return [["pending","⏳ Pending Verification"],["verified","✅ Verified"],["not_available","⛔ Not Available"]]
+    .map(function(o){
+      return "<option value=\""+o[0]+"\""+(o[0]===current?" selected":"")+">"+o[1]+"</option>";
+    }).join("");
+}
+function hospitalAdminCard(h){
+  return "<div class=\"hospital-admin-card"+(h.is_active?"":" inactive")+"\" data-hid=\""+esc(h.id)+"\">"
+    +"<div class=\"top\"><span class=\"hname\">🏥 "+esc(h.name)+"</span>"
+    +verifyBadge(h.verification_status)
+    +(h.is_active?"":"<span class=\"badge badge-not_available\">Inactive</span>")+"</div>"
+    +"<div class=\"grid\">"
+    +"<div class=\"field\"><label>নাম</label><input class=\"h-name\" type=\"text\" value=\""+esc(h.name)+"\"></div>"
+    +"<div class=\"field\"><label>ফোন</label><input class=\"h-phone\" type=\"tel\" value=\""+esc(h.phone||"")+"\" placeholder=\"ফোন নম্বর\"></div>"
+    +"<div class=\"field\" style=\"grid-column:1/-1\"><label>ঠিকানা</label><input class=\"h-address\" type=\"text\" value=\""+esc(h.address||"")+"\" placeholder=\"ঠিকানা\"></div>"
+    +"<div class=\"field\" style=\"grid-column:1/-1\"><label>Google Maps লিংক</label><input class=\"h-maps\" type=\"url\" value=\""+esc(h.maps_url||"")+"\" placeholder=\"https://maps.google.com/...\"></div>"
+    +"<div class=\"field\"><label>Verification Status</label><select class=\"h-status\">"+statusOptions(h.verification_status)+"</select></div>"
+    +"<div class=\"field\"><label>Display Order</label><input class=\"h-order\" type=\"number\" min=\"0\" step=\"1\" value=\""+esc(h.display_order)+"\"></div>"
+    +"</div>"
+    +"<div class=\"actions\">"
+    +"<label class=\"active-check\"><input class=\"h-active\" type=\"checkbox\""+(h.is_active?" checked":"")+"> Active</label>"
+    +"<button class=\"btn btn-call btn-small h-save\" type=\"button\">💾 সেভ করুন</button>"
+    +(h.maps_url?"<a class=\"btn btn-outline btn-small\" target=\"_blank\" rel=\"noopener\" href=\""+esc(h.maps_url)+"\">🗺️ Maps</a>":"")
+    +"<button class=\"btn btn-red btn-small h-delete\" type=\"button\">🗑️ মুছে ফেলুন</button>"
+    +"</div>"
+    +"<p class=\"msg\"></p>"
+    +"</div>";
+}
+function renderHospitals(){
+  sortHospitals();
+  hospitalsInfo.textContent="মোট "+hospitals.length+"টি প্রতিষ্ঠান (Active "
+    +hospitals.filter(function(h){return h.is_active;}).length+"টি)। "
+    +"রোগীরা শুধু Active প্রতিষ্ঠানের নাম ও যাচাই অবস্থা দেখতে পান; ফোন/ঠিকানা/Maps শুধু অ্যাডমিনের জন্য।";
+  if(!hospitals.length){
+    hospitalListEl.innerHTML="<div class=\"panel\"><p style=\"margin:0;color:var(--muted)\">কোনো প্রতিষ্ঠান নেই। উপরে থেকে যোগ করুন।</p></div>";
+    return;
+  }
+  hospitalListEl.innerHTML=hospitals.map(hospitalAdminCard).join("");
+  hospitals.forEach(function(h){
+    var card=hospitalListEl.querySelector("[data-hid=\""+h.id+"\"]");
+    if(!card)return;
+    var msg=card.querySelector(".msg");
+    function say(text,ok){
+      msg.textContent=text;
+      msg.style.color=ok?"var(--green-deep)":"var(--red)";
+      msg.style.display="block";
+    }
+    card.querySelector(".h-save").addEventListener("click",function(){
+      var btn=this;
+      var patch={
+        name:card.querySelector(".h-name").value.trim(),
+        phone:card.querySelector(".h-phone").value.trim(),
+        address:card.querySelector(".h-address").value.trim(),
+        maps_url:card.querySelector(".h-maps").value.trim(),
+        verification_status:card.querySelector(".h-status").value,
+        display_order:card.querySelector(".h-order").value,
+        is_active:card.querySelector(".h-active").checked
+      };
+      if(!patch.name){say("❌ নাম লিখুন।",false);return;}
+      btn.disabled=true;
+      window.RoktoSupabase.adminUpdateHospital(h.id,patch).then(function(row){
+        if(row)Object.assign(h,row);
+        renderHospitals();
+      }).catch(function(err){
+        btn.disabled=false;
+        say("❌ সেভ হয়নি: "+((err&&err.message)||"আবার চেষ্টা করুন"),false);
+      });
+    });
+    card.querySelector(".h-delete").addEventListener("click",function(){
+      if(!confirm("\""+h.name+"\" মুছে ফেলবেন? পুরোনো বুকিংয়ে নামটি থেকে যাবে।"))return;
+      var btn=this;
+      btn.disabled=true;
+      window.RoktoSupabase.adminDeleteHospital(h.id).then(function(){
+        hospitals=hospitals.filter(function(x){return x.id!==h.id;});
+        renderHospitals();
+      }).catch(function(err){
+        btn.disabled=false;
+        say("❌ মোছা হয়নি: "+((err&&err.message)||"আবার চেষ্টা করুন"),false);
+      });
+    });
+  });
+}
+function loadHospitals(){
+  if(!window.RoktoSupabase.getSession())return;
+  hospitalsInfo.textContent="⏳ হাসপাতালের তালিকা লোড হচ্ছে…";
+  window.RoktoSupabase.adminFetchHospitals().then(function(rows){
+    hospitals=rows||[];
+    renderHospitals();
+  }).catch(function(){
+    hospitalsInfo.textContent="❌ হাসপাতালের তালিকা লোড হয়নি। ডাটাবেজ migration চালানো হয়েছে কিনা ও ইন্টারনেট ঠিক আছে কিনা দেখুন।";
+  });
+}
+document.getElementById("h-add-btn").addEventListener("click",function(){
+  var btn=this;
+  var err=document.getElementById("h-add-error");
+  err.style.display="none";
+  var row={
+    name:document.getElementById("h-new-name").value.trim(),
+    phone:document.getElementById("h-new-phone").value.trim(),
+    address:document.getElementById("h-new-address").value.trim(),
+    maps_url:document.getElementById("h-new-maps").value.trim(),
+    verification_status:document.getElementById("h-new-status").value,
+    display_order:document.getElementById("h-new-order").value,
+    is_active:document.getElementById("h-new-active").checked
+  };
+  if(!row.name){
+    err.textContent="প্রতিষ্ঠানের নাম লিখুন।";
+    err.style.display="block";
+    return;
+  }
+  btn.disabled=true;
+  window.RoktoSupabase.adminCreateHospital(row).then(function(created){
+    if(created)hospitals.push(created);
+    ["h-new-name","h-new-phone","h-new-address","h-new-maps","h-new-order"].forEach(function(id){
+      document.getElementById(id).value="";
+    });
+    document.getElementById("h-new-status").value="pending";
+    document.getElementById("h-new-active").checked=true;
+    renderHospitals();
+  }).catch(function(e){
+    err.textContent="যোগ হয়নি: "+((e&&e.message)||"আবার চেষ্টা করুন");
+    err.style.display="block";
+  }).then(function(){btn.disabled=false;});
+});
+var tabBookings=document.getElementById("tab-bookings");
+var tabHospitals=document.getElementById("tab-hospitals");
+function showTab(which){
+  var isBookings=(which==="bookings");
+  document.getElementById("bookings-section").style.display=isBookings?"block":"none";
+  document.getElementById("hospitals-section").style.display=isBookings?"none":"block";
+  tabBookings.className="btn btn-small "+(isBookings?"btn-call":"btn-outline");
+  tabHospitals.className="btn btn-small "+(isBookings?"btn-outline":"btn-call");
+  if(!isBookings)loadHospitals();
+}
+tabBookings.addEventListener("click",function(){showTab("bookings");});
+tabHospitals.addEventListener("click",function(){showTab("hospitals");});
+
 document.getElementById("login-form").addEventListener("submit",function(e){
   e.preventDefault();
   var email=document.getElementById("a-email").value.trim();
@@ -275,14 +529,16 @@ document.getElementById("search").addEventListener("input",renderList);
 document.getElementById("refresh-btn").addEventListener("click",loadBookings);
 document.getElementById("csv-btn").addEventListener("click",function(){
   var rows=filtered();
-  var head=["Booking ID","রোগী","মোবাইল","বয়স","লিঙ্গ","ঠিকানা","এলাকা","টেস্ট","তারিখ","সময়","অবস্থা","টেকনোলজিস্ট","নোট","জমা দেওয়ার সময়"];
+  var head=["Booking ID","রোগী","মোবাইল","বয়স","লিঙ্গ","ঠিকানা","এলাকা","টেস্ট","পছন্দের হাসপাতাল","যাচাই অবস্থা","Admin Confirmation","তারিখ","সময়","অবস্থা","টেকনোলজিস্ট","নোট","জমা দেওয়ার সময়"];
   function cell(v){
     return "\""+String(v==null?"":v).replace(/"/g,"\"\"")+"\"";
   }
   var lines=[head.map(cell).join(",")];
   rows.forEach(function(b){
     lines.push([b.booking_code,b.patient_name,b.mobile,b.age,b.gender,b.address,b.area,
-      b.test_names,b.preferred_date,b.preferred_time,b.status,b.assigned_technologist,
+      b.test_names,bookingHospitalName(b),b.hospital_verification_status,
+      b.admin_confirmation?"Yes":"No",
+      b.preferred_date,b.preferred_time,b.status,b.assigned_technologist,
       b.admin_note,b.created_at].map(cell).join(","));
   });
   var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
