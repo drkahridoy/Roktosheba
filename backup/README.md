@@ -10,6 +10,8 @@
 - ২০২৬-১২-২৬: v3 — Supabase ডাটাবেজ (বুকিং সার্ভারে সেভ, RLS, track_booking RPC), অ্যাডমিন ড্যাশবোর্ড (admin.html, পাসওয়ার্ড রিকভারি হ্যান্ডলারসহ), supabase-schema.sql
 - ২০২৬-১২-২৭: v4 — Patient Choice Hospital System (রোগীর পছন্দের ১০ প্রতিষ্ঠান + Other + Need Help Choosing, verification badge, Admin Hospital Management, confirmation ছাড়া finalize বাধা), supabase-migration-hospitals.sql
 
+- ২০২৬-১২-২৭: v5 — প্রথম পেজ হালকা (সেবা কার্ড/কেন/এলাকা/রিভিউ/FAQ সরিয়ে লিংক, ৩ ধাপে বুকিং), পুরো সাইটে ইমোজি শুধু WhatsApp/কল বোতামে
+
 ## ফিরিয়ে যাওয়া
 আগের সংস্করণে ফিরতে চাইলে এই রিপোর আগের commit থেকে ফাইল নিয়ে Cloudflare Pages-এ আবার আপলোড করলেই হবে। ছবি (WebP) বাইনারি বলে এই ব্যাকআপে নেই — ছবি Cloudflare ডিপ্লয়মেন্ট ও লোকাল কপিতে আছে।
 
